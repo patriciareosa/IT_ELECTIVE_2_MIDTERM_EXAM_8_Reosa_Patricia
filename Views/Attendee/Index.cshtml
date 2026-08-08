@@ -1,0 +1,95 @@
+﻿@model IEnumerable<Attendee>
+
+@{
+    ViewData["Title"] = "Conference Attendee Monitoring";
+}
+
+<div class="mt-4">
+    <h3 class="mb-3">Conference Attendee Monitoring</h3>
+    <hr />
+
+    <form asp-action="Index" method="get" class="row g-3 mb-4 align-items-center">
+        <div class="col-md-10">
+            <input name="searchTerm" class="form-control form-control-lg"
+                   placeholder="Search by Ticket No., Name, Organization or Event..."
+                   value="@ViewData["SearchTerm"]" />
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-sm table-striped table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Ticket #</th>
+                    <th>Attendee Name</th>
+                    <th>Organization</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th>Status</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-3">
+                            No attendee records found.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var person in Model)
+                    {
+                        <tr>
+                            <td><strong>@person.TicketNumber</strong></td>
+                            <td>@person.FirstName @person.LastName</td>
+                            <td>@person.Organization</td>
+                            <td>@(person.CheckInTime.HasValue ? person.CheckInTime.Value.ToString("MM-dd-yyyy HH:mm") : "—")</td>
+                            <td>
+                                @if (person.CheckOutTime.HasValue)
+                                {
+                                    @person.CheckOutTime.Value.ToString("MM-dd-yyyy HH:mm")
+                                }
+                                else
+                                {
+
+                                    <em class="text-success">—</em>
+                                }
+                            </td>
+                            <td>
+                                @if (person.Status == "Present")
+                                {
+                                    <span class="badge bg-success">Present</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge bg-secondary">Left Event</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="Details" asp-route-id="@person.Id" class="btn btn-sm btn-outline-info">View</a>
+                                <a asp-action="Edit" asp-route-id="@person.Id" class="btn btn-sm btn-outline-warning">Edit</a>
+                                @if (person.Status == "Present")
+                                {
+                                    <a asp-action="CheckOut" asp-route-id="@person.Id"
+                                       class="btn btn-sm btn-outline-danger"
+                                       onclick="return confirm('Mark this attendee as checked out?');">Check Out</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-3">
+        <a asp-action="Create" class="btn btn-success">Register New Attendee</a>
+    </div>
+</div>

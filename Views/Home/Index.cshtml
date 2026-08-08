@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg mt-5">
+            <div class="card-body text-center p-5">
+                <h1 class="display-5 mb-4">Conference Attendee Check-in Monitoring System</h1>
+                <p class="lead mb-4">Monitor attendee arrivals, presence, and departures</p>
+                @if (!(User?.Identity?.IsAuthenticated == true))
+                {
+                    <div>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg me-2">Register Account</a>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-lg">Login</a>
+                    </div>
+                }
+                else
+                {
+                    <a asp-controller="Attendee" asp-action="Index" class="btn btn-success btn-lg">Go to Monitoring List</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
